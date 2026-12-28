@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Valor Honor</title>
+<meta name="claude:search" content="Прототип енциклопедії та геополітичного архіву вигаданого світу. Можна читати статті, гортати карту за роками, надсилати пропозиції, модерувати їх і керувати розділами. Темний архівний інтерфейс.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#0B1220;--side:#111C2D;--card:#172438;--acc:#4B83C5;--tx:#E8EEF5;--mu:#91A2B5;--ln:#2a3a53;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root[data-theme=light]{--bg:#f3f5f8;--side:#e4e9f0;--card:#fff;--acc:#2d629f;--tx:#132033;--mu:#526479;--ln:#c8d2df;color-scheme:light}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 'IBM Plex Sans',sans-serif}
+h1,h2,h3,.logo{font-family:Spectral,serif;line-height:1.25}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--side);padding:16px;border-right:1px solid var(--ln)}
+.logo{font-size:24px;border-bottom:3px double var(--acc);display:block;margin-bottom:12px}
+nav a{display:block;padding:6px 8px;color:var(--tx);text-decoration:none}nav a.on{background:var(--card);border-left:3px solid var(--acc)}
+main{padding:20px 28px;max-width:960px;width:100%;min-width:0}
+header{display:flex;gap:8px;flex-wrap:wrap}header input{flex:1;min-width:180px}
+input,select,textarea,button{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--ln);padding:7px 10px;border-radius:3px}
+textarea{width:100%;min-height:130px}.f{display:grid;gap:8px}
+button{cursor:pointer}button:hover,.row:hover{border-color:var(--acc)}
+a{color:var(--acc)}:focus-visible{outline:2px solid var(--acc)}
+.row{display:block;padding:12px 0;border-bottom:1px solid var(--ln);color:var(--tx);text-decoration:none}
+.row b{font:700 18px Spectral,serif}.mu{color:var(--mu)}
+.stats{display:flex;flex-wrap:wrap;border-block:1px solid var(--ln)}.stats div{padding:10px 22px 10px 0}.stats b{font:700 28px Spectral,serif;display:block}
+.box{background:var(--card);border:1px solid var(--ln);padding:14px;margin:12px 0}
+article p{max-width:70ch;white-space:pre-wrap}
+svg{width:100%;background:var(--side);border:1px solid var(--ln)}path{stroke:var(--bg);stroke-width:4;cursor:pointer}svg text{fill:#fff;font-size:14px;pointer-events:none}
+.bar{background:var(--acc);height:14px}
+@media(max-width:700px){.app{display:block}nav{display:flex;overflow-x:auto;padding:8px;gap:4px;white-space:nowrap}.logo{margin:0 8px 0 0;font-size:18px}main{padding:14px}}
+</style></head><body><div class="app"><nav id="nav"></nav><main>
+<header><input id="q" placeholder="Пошук за назвою, текстом або роком" aria-label="Пошук">
+<select id="role" aria-label="Роль"><option value="0">Користувач</option><option value="1">Редактор</option><option value="2" selected>Адміністратор</option></select>
+<button id="th">Змінити тему</button></header><div id="v"></div></main></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const I=(id,s,t,y,d,x)=>({id,s,t,y,d,v:[],...x});
+const DEF={sec:[['history','Історія'],['countries','Держави'],['characters','Персонажі'],['military','Військова справа'],['tech','Технології'],['relations','Міжнародні відносини'],['economy','Економіка'],['documents','Документи'],['news','Новини'],['extra','Додаткові розділи']].map(([id,n])=>({id,n,on:1})),
+items:[
+I(1,'countries','Валорія',1812,'Конституційна республіка на західному узбережжі.\nСтолиця: Аурелія. Населення: 24 млн. Глава держави: президент. Парламент: двопалатна Асамблея. Валюта: валорійська крона.',{gdp:820}),
+I(2,'countries','Норденгард',1640,'Північна парламентська монархія.\nСтолиця: Фрострік. Населення: 9 млн. Глава держави: королева. Валюта: марка.',{gdp:410}),
+I(3,'countries','Остмарк',1871,'Федерація східних земель.\nСтолиця: Гальберг. Населення: 31 млн. Глава уряду: канцлер. Валюта: талер.',{gdp:690}),
+I(4,'countries','Меридія',1923,'Південна торгова республіка.\nСтолиця: Порт-Сель. Населення: 14 млн. Валюта: ліра.',{gdp:350}),
+I(10,'history','Проголошення Валорії',1812,'Причини: криза колоніальної влади. Перебіг: з’їзд провінцій ухвалив декларацію. Наслідки: постала нова республіка.'),
+I(11,'history','Прикордонна війна',1888,'Учасники: Валорія та Остмарк. Причини: суперечка за Середню долину. Наслідки: долина перейшла до Остмарку.'),
+I(12,'history','Незалежність Меридії',1923,'Південні порти відокремилися від Остмарку мирним шляхом.'),
+I(13,'history','Аурелійський мир',1951,'Середню долину повернуто Валорії.'),
+I(20,'characters','Елара Вейн',1779,'Перша президентка Валорії (1812–1824), авторка конституції. Померла 1851 року.'),
+I(30,'military','Флот Валорії',1815,'Військово-морські сили. Підпорядкування: Міністерство оборони. Штаб: Аурелія.'),
+I(40,'tech','Паровий дирижабль «Альбатрос»',1894,'Авіація. Країна: Норденгард. Дальність: 900 км.'),
+I(50,'relations','Північний союз',1954,'Військовий альянс Валорії та Норденгарду.'),
+I(70,'documents','Конституція Валорії',1812,'Категорія: конституція. Статус: чинна. Автор: Елара Вейн.'),
+I(80,'news','Саміт в Аурелії',2026,'Чотири держави розпочали переговори про спільний торговий простір.')],
+props:[{id:1,item:2,s:'countries',t:'Норденгард',y:1640,d:'Північна парламентська монархія.\nСтолиця: Фрострік. Населення: 10 млн. Глава держави: королева. Валюта: марка.',st:'Подано',c:''}],log:[]};
+let S=DEF,year=2026,edit=null;
+try{S=JSON.parse(localStorage.vh)||DEF}catch(e){}
+const save=()=>{try{localStorage.vh=JSON.stringify(S)}catch(e){}},role=()=>+$('role').value,log=m=>S.log.unshift(new Date().toLocaleString('uk')+': '+m);
+const find=id=>S.items.find(i=>i.id==id),sn=id=>S.sec.find(s=>s.id==id)?.n||id;
+const row=i=>`<a class="row" href="#item-${i.id}"><b>${esc(i.t)}</b><br><span class="mu">${esc(sn(i.s))}, ${esc(i.y)}. ${esc(i.d.slice(0,90))}…</span></a>`;
+const list=a=>a.map(row).join('')||'<p class="mu">Тут поки порожньо. Додайте перший матеріал.</p>';
+const btn=(a,t,id='')=>`<button data-a="${a}" data-id="${id}">${t}</button> `;
+
+function map(){const o=[year<1812?'':1,year<1640?'':2,year<1871?'':3,year<1923?(year<1871?'':3):4,year>=1888&&year<1951?3:(year<1812?'':1)];
+const P=['M20 130L190 120 220 260 130 350 20 320Z','M40 20L420 30 390 120 190 120 20 130Z','M390 120L580 60 590 270 400 240 330 150Z','M220 260L400 240 590 270 540 370 240 370 130 350Z','M190 120L390 120 330 150 400 240 220 260Z'];
+const C=['#3f74b5','#547a78','#8a5a62','#97783c'],L=[[80,230],[180,70],[450,170],[320,320],[245,190]];
+return `<h1>Карта світу, ${year} рік</h1><input type="range" id="yr" min="1600" max="2026" value="${year}" style="width:100%" aria-label="Рік"><svg viewBox="0 0 610 390">${P.map((p,k)=>`<path d="${p}" fill="${C[o[k]-1]||'#555f6d'}" data-c="${o[k]}"/><text x="${L[k][0]}" y="${L[k][1]}" text-anchor="middle">${k==4?'Середня долина':o[k]?esc(find(o[k])?.t):'Вільні землі'}</text>`).join('')}</svg><p class="mu">Рухайте повзунок, щоб побачити зміни кордонів. Натисніть на державу, щоб відкрити статтю.</p>`}
+
+function form(){const e=edit;return `<h2>${e.item?'Редагувати статтю':'Новий матеріал'}</h2><div class="f box"><select id="fs">${S.sec.map(s=>`<option value="${s.id}" ${s.id==e.s?'selected':''}>${esc(s.n)}</option>`)}</select><input id="ft" placeholder="Назва" value="${esc(e.t)}"><input id="fy" type="number" placeholder="Рік" value="${esc(e.y)}"><textarea id="fd" placeholder="Текст статті">${esc(e.d)}</textarea><div>${btn('send',role()?'Опублікувати':'Надіслати на перевірку')}${btn('cancel','Скасувати')}</div></div>`}
+
+function view(){const h=location.hash.slice(1)||'home',q=$('q').value.trim().toLowerCase(),r=role();
+$('nav').innerHTML='<span class="logo">Valor Honor</span>'+[['home','Головна'],['map','Карта світу'],...S.sec.filter(s=>s.on).map(s=>[s.id,s.n]),['proposals','Пропозиції'],...(r>1?[['control','Control Center']]:[])].map(([i,n])=>`<a href="#${i}" class="${h==i?'on':''}">${esc(n)}</a>`).join('');
+const vis=S.items.filter(i=>S.sec.find(s=>s.id==i.s)?.on);let o;
+if(edit)o=form();
+else if(q)o='<h1>Результати пошуку</h1>'+list(vis.filter(i=>(i.t+i.d+i.y).toLowerCase().includes(q)));
+else if(h=='home')o=`<h1>Архів світу Valor Honor</h1><div class="stats">${['countries','characters','history','documents'].map(s=>`<div><b>${S.items.filter(i=>i.s==s).length}</b>${sn(s)}</div>`).join('')}</div><h2>Останні новини</h2>${list(vis.filter(i=>i.s=='news'))}<h2>Нещодавно додане</h2>${list(vis.slice(-4).reverse())}`;
+else if(h=='map')o=map();
+else if(h.startsWith('item-')&&find(h.slice(5))){const i=find(h.slice(5));o=`<article><h1>${esc(i.t)}</h1><p class="mu">${esc(sn(i.s))}, ${esc(i.y)}</p><p>${esc(i.d)}</p></article>${btn('edit',r?'Редагувати':'Запропонувати зміну',i.id)}<h2>Історія редакцій</h2>${i.v.map((v,k)=>`<div class="box">Версія ${k+1}, ${esc(v.at)}<p class="mu">${esc(v.d)}</p>${r?btn('restore','Відновити',i.id+':'+k):''}</div>`).join('')||'<p class="mu">Статтю ще не змінювали.</p>'}`}
+else if(h=='proposals')o='<h1>Пропозиції</h1>'+btn('new','Запропонувати матеріал','history')+S.props.map(p=>`<div class="box"><h3>${esc(p.t)}</h3><p>Статус: ${p.st}</p>${find(p.item)?`<p class="mu">Зараз: ${esc(find(p.item).d)}</p>`:''}<p>Пропонується: ${esc(p.d)}</p>${p.c?`<p>Коментар: ${esc(p.c)}</p>`:''}${r&&p.st=='Подано'?`<input id="c${p.id}" placeholder="Коментар редактора"> ${btn('ok','Схвалити',p.id)}${btn('rev','Повернути на доопрацювання',p.id)}${btn('no','Відхилити',p.id)}`:''}${p.st=='Потрібні правки'?btn('fix','Виправити',p.id):''}</div>`).join('');
+else if(h=='control'&&r>1)o=`<h1>Control Center</h1><p>Матеріалів: ${S.items.length}. Очікують перевірки: ${S.props.filter(p=>p.st=='Подано').length}.</p><h2>Розділи та меню</h2>${S.sec.map((s,k)=>`<div class="row">${esc(s.n)} ${s.on?'':'(приховано)'}<br>${btn('up','Вище',k)}${btn('hide',s.on?'Приховати':'Показати',k)}${btn('ren','Перейменувати на введене нижче',k)}</div>`).join('')}<p><input id="ns" placeholder="Назва розділу"> ${btn('add','Створити розділ')}</p><h2>Журнал дій</h2>${S.log.slice(0,20).map(l=>`<div class="mu">${esc(l)}</div>`).join('')||'<p class="mu">Дій ще не було.</p>'}`;
+else{const a=vis.filter(i=>i.s==h).sort((a,b)=>a.y-b.y);o=`<h1>${esc(sn(h))}</h1>${btn('new',r?'Додати матеріал':'Запропонувати матеріал',h)}`;
+if(h=='economy')o+='<h2>ВВП держав, млрд</h2>'+S.items.filter(i=>i.gdp).map(i=>`<p>${esc(i.t)}: ${i.gdp}<div class="bar" style="width:${i.gdp/9}%"></div></p>`).join('');
+o+=list(a)}
+$('v').innerHTML=o}
+
+function publish(p){let i=find(p.item);if(i){i.v.push({at:new Date().toLocaleDateString('uk'),d:i.d,t:i.t,y:i.y});Object.assign(i,{s:p.s,t:p.t,y:p.y,d:p.d})}else S.items.push(I(Date.now(),p.s,p.t,p.y,p.d));log('Опубліковано «'+p.t+'»')}
+
+document.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){location.hash='item-'+c;return}
+const {a,id}=e.target.dataset;if(!a)return;const p=S.props.find(p=>p.id==id),s=S.sec[id];
+if(a=='new')edit={s:S.sec.some(x=>x.id==id)?id:'history',t:'',y:2026,d:''};
+if(a=='edit'){const i=find(id);edit={...i,item:i.id}}
+if(a=='fix')edit={...p,pid:p.id};
+if(a=='cancel')edit=null;
+if(a=='send'){const n={id:edit.pid||Date.now(),item:edit.item,s:$('fs').value,t:$('ft').value.trim(),y:+$('fy').value,d:$('fd').value.trim(),st:'Подано',c:''};if(!n.t||!n.d){$('ft').placeholder='Заповніть назву й текст';return}
+if(role())publish(n);else{S.props=S.props.filter(x=>x.id!=n.id);S.props.unshift(n);location.hash='proposals'}edit=null}
+if(['ok','rev','no'].includes(a)){p.c=$('c'+id).value;p.st={ok:'Опубліковано',rev:'Потрібні правки',no:'Відхилено'}[a];if(a=='ok')publish(p);else log(p.st+': «'+p.t+'»')}
+if(a=='restore'){const [n,k]=id.split(':'),i=find(n),v=i.v[k];publish({item:i.id,s:i.s,t:v.t,y:v.y,d:v.d})}
+if(a=='up'&&+id){S.sec.splice(id-1,0,...S.sec.splice(id,1));log('Змінено порядок меню')}
+if(a=='hide'){s.on=!s.on;log('Змінено видимість: '+s.n)}
+if(a=='ren'||a=='add'){const n=$('ns').value.trim();if(!n){$('ns').focus();return}if(a=='add')S.sec.push({id:'s'+Date.now(),n,on:1});else s.n=n;log('Збережено розділ: '+n)}
+save();view()});
+$('q').oninput=()=>{edit=null;view()};
+$('v').addEventListener('change',e=>{if(e.target.id=='yr'){year=+e.target.value;view();$('yr').focus()}});
+$('role').onchange=()=>{edit=null;view()};
+$('th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='light'?'dark':'light'};
+onhashchange=()=>{edit=null;$('q').value='';view();scrollTo(0,0)};
+view();
+</script></body></html>
